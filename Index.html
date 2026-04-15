@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Travel English Quest</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #3a86ff;
+            --secondary: #00b4d8;
+            --success: #06d6a0;
+            --error: #ef476f;
+            --whatsapp: #25D366;
+            --glass: rgba(255, 255, 255, 0.9);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            background: #caf0f8;
+        }
+
+        .sky-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to bottom, #90e0ef, #caf0f8);
+            z-index: -1;
+        }
+
+        .cloud {
+            position: absolute;
+            background: white;
+            border-radius: 50px;
+            opacity: 0.8;
+            filter: blur(4px);
+            animation: moveClouds linear infinite;
+        }
+
+        @keyframes moveClouds {
+            from { left: -250px; }
+            to { left: 105vw; }
+        }
+
+        .plane {
+            position: absolute;
+            font-size: 55px;
+            top: 15%;
+            z-index: 1;
+            animation: flight 18s linear infinite;
+        }
+
+        @keyframes flight {
+            0% { transform: translate(-100px, 0) rotate(3deg); }
+            100% { transform: translate(110vw, -20px) rotate(-3deg); }
+        }
+
+        #app {
+            width: 95%;
+            max-width: 550px;
+            background: var(--glass);
+            backdrop-filter: blur(8px);
+            border-radius: 30px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.08);
+            position: relative;
+            z-index: 10;
+        }
+
+        .screen { display: none; flex-direction: column; animation: slideIn 0.4s ease-out; }
+        .active { display: flex; }
+
+        @keyframes slideIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        h1 { color: var(--primary); font-size: 1.8rem; margin-bottom: 5px; }
+        .welcome-text { color: #555; font-weight: 600; margin-bottom: 20px; font-size: 1.1rem; }
+
+        input {
+            padding: 15px; border-radius: 12px; border: 2px solid #ade8f4;
+            margin-bottom: 20px; font-size: 1.1rem; text-align: center; outline: none;
+        }
+
+        .btn {
+            background: var(--primary); color: white; border: none;
+            padding: 16px 20px; border-radius: 12px; font-weight: 600;
+            cursor: pointer; transition: 0.3s; font-size: 1rem; margin: 5px 0;
+        }
+        .btn:hover { background: #2a6fdb; transform: scale(1.02); }
+
+        .btn-whatsapp { background: var(--whatsapp); display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .btn-whatsapp:hover { background: #1eb954; }
+
+        .progress-container { width: 100%; height: 10px; background: #e0f2f1; border-radius: 10px; margin: 15px 0; overflow: hidden; }
+        #progress-fill { width: 0%; height: 100%; background: var(--success); transition: 0.5s ease; }
+
+        .options-grid { display: grid; gap: 10px; margin-top: 15px; }
+        .option {
+            background: white; border: 2px solid #e0f2f1; padding: 12px;
+            border-radius: 15px; cursor: pointer; transition: 0.2s; font-weight: 500;
+        }
+        .option:hover { border-color: var(--primary); background: #f0faff; }
+
+        .correct-anim { background: var(--success) !important; color: white; border-color: var(--success); }
+        .wrong-anim { background: var(--error) !important; color: white; border-color: var(--error); animation: shake 0.4s; }
+
+        @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-10px)} 75%{transform:translateX(10px)} }
+
+        .report-box { max-height: 250px; overflow-y: auto; margin: 15px 0; padding-right: 5px; border-top: 1px solid #ddd; padding-top: 10px; }
+        .report-item {
+            text-align: left; background: #fff; padding: 10px; border-radius: 10px;
+            margin-bottom: 8px; border-left: 5px solid var(--error); font-size: 0.85rem;
+        }
+        .report-item.is-correct { border-left-color: var(--success); }
+        
+        #motivation-msg { font-weight: 700; color: var(--primary); font-size: 1.2rem; margin-top: 10px; }
+        .student-header { text-align: left; font-weight: 700; color: #333; margin-bottom: 10px; border-bottom: 2px solid var(--primary); display: inline-block; }
+    </style>
+</head>
+<body>
+
+    <div class="sky-bg" id="sky-container"></div>
+    <div class="plane">✈️</div>
+
+    <div id="app">
+        <div id="screen-start" class="screen active">
+            <p class="welcome-text">Welcome to the English lesson! 🎓</p>
+            <h1>Travel English Quest</h1>
+            <p style="margin-bottom: 20px; color: #666;">Ready for your vocabulary test?</p>
+            <input type="text" id="player-name" placeholder="Write your name" maxlength="20">
+            <button class="btn" onclick="startGame()">Start Journey</button>
+        </div>
+
+        <div id="screen-levels" class="screen">
+            <h2>Select Your Level</h2>
+            <div class="options-grid">
+                <button class="btn" onclick="startLevel(1)">Level 1: Airport 🛫</button>
+                <button class="btn" style="background:var(--secondary)" onclick="startLevel(2)">Level 2: City Life 🚕</button>
+            </div>
+        </div>
+
+        <div id="screen-game" class="screen">
+            <div style="display:flex; justify-content: space-between; font-weight: bold; font-size: 0.9rem;">
+                <span id="label-task">Task 1/10</span>
+                <span id="label-score" style="color:var(--primary)">Score: 0</span>
+            </div>
+            <div class="progress-container"><div id="progress-fill"></div></div>
+            <div id="hint-emoji" style="font-size: 50px; margin: 10px 0;">🌍</div>
+            <h3 id="question-text">Loading...</h3>
+            <div class="options-grid" id="options-box"></div>
+        </div>
+
+        <div id="screen-result" class="screen">
+            <h1>Assessment List</h1>
+            <div id="motivation-msg"></div>
+            <div style="font-size: 1.8rem; font-weight: bold; color: var(--success); margin: 5px 0;" id="final-score-val">0 / 10</div>
+            
+            <div class="report-box">
+                <div class="student-header" id="report-student-name">Student: </div>
+                <div id="assessment-list"></div>
+            </div>
+
+            <button class="btn btn-whatsapp" onclick="sendToWhatsApp()">
+                Send result to teacher 📱
+            </button>
+            <button class="btn" style="background:#888" onclick="location.reload()">New Game</button>
+        </div>
+    </div>
+
+    <script>
+        const TEACHER_PHONE = "77085344085"; 
+
+        const questions = {
+            1: [
+                { q: "You need a ______ to board the plane.", a: "Ticket", o: ["Ticket", "Book", "Map"], hint: "🎫", exp: "A ticket is mandatory for boarding." },
+                { q: "Where do you check in your ______?", a: "Luggage", o: ["Luggage", "Lunch", "Pets"], hint: "🧳", exp: "Luggage means bags or suitcases." },
+                { q: "The plane takes off from the ______.", a: "Runway", o: ["Runway", "Road", "Beach"], hint: "🛫", exp: "A runway is where planes gain speed to fly." },
+                { q: "I have a window ______.", a: "Seat", o: ["Seat", "View", "Door"], hint: "💺", exp: "A seat is where you sit on the plane." },
+                { q: "Show your ______ at security.", a: "Passport", o: ["Passport", "Photo", "Phone"], hint: "🛂", exp: "A passport is your international ID." },
+                { q: "The flight is ______ by 30 minutes.", a: "Delayed", o: ["Delayed", "Broken", "Fast"], hint: "⏰", exp: "Delayed means it will happen later." },
+                { q: "Listen to the flight ______.", a: "Attendant", o: ["Attendant", "Driver", "Waiter"], hint: "👩‍✈️", exp: "An attendant helps passengers on board." },
+                { q: "Go to ______ 14 for boarding.", a: "Gate", o: ["Gate", "Hall", "Shop"], hint: "🚪", exp: "A gate is the exit to the plane." },
+                { q: "Please fasten your ______.", a: "Seatbelt", o: ["Seatbelt", "Shoes", "Watch"], hint: "🔏", exp: "A seatbelt is for your safety." },
+                { q: "Is this the way to ______ control?", a: "Passport", o: ["Passport", "Money", "Ticket"], hint: "👮", exp: "Passport control is for ID check." }
+            ],
+            2: [
+                { q: "I'd like to ______ a room, please.", a: "Book", o: ["Book", "Buy", "Live"], hint: "🏨", exp: "To book means to reserve." },
+                { q: "How much is the ______ to the city center?", a: "Fare", o: ["Fare", "Price", "Money"], hint: "🚕", exp: "Fare is the price for transport." },
+                { q: "Excuse me, I am ______.", a: "Lost", o: ["Lost", "Gone", "Missed"], hint: "🗺️", exp: "Say 'I am lost' if you don't know the way." },
+                { q: "Do you have any ______ rooms?", a: "Vacant", o: ["Vacant", "Empty", "Free"], hint: "🛏️", exp: "Vacant means the room is free." },
+                { q: "I'd like a ______ of the city.", a: "Map", o: ["Map", "Picture", "Guide"], hint: "🗺️", exp: "A map helps find directions." },
+                { q: "Where is the nearest ______ machine (ATM)?", a: "Cash", o: ["Cash", "Paper", "Bank"], hint: "🏧", exp: "ATM provides cash." },
+                { q: "Can I pay by ______?", a: "Credit card", o: ["Credit card", "Paper", "Phone"], hint: "💳", exp: "Using a card for payment." },
+                { q: "The hotel ______ is at 12:00 PM.", a: "Check-out", o: ["Check-out", "Exit", "Bye"], hint: "🔑", exp: "Check-out is when you leave the hotel." },
+                { q: "Is ______ included in the price?", a: "Breakfast", o: ["Breakfast", "Bed", "Water"], hint: "🍳", exp: "Morning meal in hotels." },
+                { q: "Which ______ goes to the Museum?", a: "Bus", o: ["Bus", "Way", "Road"], hint: "🚌", exp: "Asking for the bus number." }
+            ]
+        };
+
+        let userName = "", level = 1, index = 0, score = 0, history = [];
+        let audioCtx;
+
+        function initClouds() {
+            const sky = document.getElementById('sky-container');
+            for(let i=0; i<8; i++) {
+                const c = document.createElement('div');
+                c.className = 'cloud';
+                c.style.width = (100 + Math.random() * 80) + 'px';
+                c.style.height = '35px';
+                c.style.top = (Math.random() * 90) + 'vh';
+                c.style.animationDuration = (15 + Math.random() * 15) + 's';
+                c.style.animationDelay = (Math.random() * 5) + 's';
+                sky.appendChild(c);
+            }
+        }
+        initClouds();
+
+        function playSfx(freq) {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+            osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+        }
+
+        function startGame() {
+            userName = document.getElementById('player-name').value || "Student";
+            showScreen('screen-levels');
+        }
+
+        function startLevel(lvl) {
+            level = lvl; index = 0; score = 0; history = [];
+            showScreen('screen-game');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const data = questions[level][index];
+            document.getElementById('label-task').innerText = `Task ${index + 1}/10`;
+            document.getElementById('label-score').innerText = `Score: ${score}`;
+            document.getElementById('question-text').innerText = data.q;
+            document.getElementById('hint-emoji').innerText = data.hint;
+            document.getElementById('progress-fill').style.width = `${(index / 10) * 100}%`;
+            const box = document.getElementById('options-box');
+            box.innerHTML = "";
+            const shuffled = [...data.o].sort(() => Math.random() - 0.5);
+            shuffled.forEach(opt => {
+                const div = document.createElement('div');
+                div.className = 'option';
+                div.innerText = opt;
+                div.onclick = () => checkAnswer(opt, div);
+                box.appendChild(div);
+            });
+        }
+
+        function checkAnswer(userChoice, element) {
+            const data = questions[level][index];
+            const isCorrect = userChoice === data.a;
+            document.querySelectorAll('.option').forEach(o => o.style.pointerEvents = 'none');
+            if (isCorrect) {
+                score++; element.classList.add('correct-anim'); playSfx(800);
+            } else {
+                element.classList.add('wrong-anim'); playSfx(200);
+                setTimeout(() => {
+                    document.querySelectorAll('.option').forEach(o => {
+                        if(o.innerText === data.a) o.classList.add('correct-anim');
+                    });
+                }, 150);
+            }
+            history.push({ q: data.q, a: data.a, u: userChoice, s: isCorrect, exp: data.exp });
+            setTimeout(() => {
+                index++;
+                if(index < 10) loadQuestion();
+                else showFinal();
+            }, 1600);
+        }
+
+        function showFinal() {
+            showScreen('screen-result');
+            document.getElementById('final-score-val').innerText = `${score} / 10`;
+            document.getElementById('report-student-name').innerText = `Student: ${userName}`;
+            
+            const motivation = document.getElementById('motivation-msg');
+            if(score === 10) motivation.innerText = "Excellent! You're a pro! 🌟";
+            else if(score >= 7) motivation.innerText = "Great job! Almost perfect! 👍";
+            else if(score >= 5) motivation.innerText = "Good effort! Keep practicing! 📚";
+            else motivation.innerText = "Don't give up! Try one more time! 💪";
+
+            const list = document.getElementById('assessment-list');
+            list.innerHTML = "";
+            history.forEach(h => {
+                list.innerHTML += `
+                    <div class="report-item ${h.s ? 'is-correct' : ''}">
+                        <strong>${h.q}</strong>
+                        Result: ${h.u} ${h.s ? '✅' : '❌'}<br>
+                        <small>💡 ${h.exp}</small>
+                    </div>`;
+            });
+        }
+
+        function sendToWhatsApp() {
+            let message = `🚀 *TRAVEL ENGLISH QUEST RESULTS*\n\n`;
+            message += `👤 *Student:* ${userName}\n`;
+            message += `📍 *Level:* ${level === 1 ? 'Airport' : 'City Life'}\n`;
+            message += `🏆 *Final Score:* ${score} / 10\n\n`;
+            message += `*Mistakes Report:*\n`;
+            
+            let count = 1;
+            history.forEach((h) => {
+                if(!h.s) {
+                    message += `${count}. Question: ${h.q}\n   ❌ Your answer: ${h.u}\n   ✅ Correct: ${h.a}\n\n`;
+                    count++;
+                }
+            });
+
+            if(count === 1) message += "No mistakes! Excellent work! 🌟";
+
+            const whatsappUrl = `https://wa.me/${TEACHER_PHONE}?text=${encodeURIComponent(message)}`;
+            window.open(whatsappUrl, '_blank');
+        }
+
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+    </script>
+</body>
+</html>
